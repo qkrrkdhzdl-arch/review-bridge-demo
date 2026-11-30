@@ -52,11 +52,16 @@
       const expo = (r.exposure[q.cat] || 0) / 100;
       const exposure = 25 * (0.6 * fk + 0.4 * expo);
       const rel = r.reliability;
-      const reliability = 25 * (0.4 * rel.completion + 0.3 * (1 - rel.noShow) + 0.2 * rel.onTime + 0.1 * Math.max(0, 1 - rel.cancels * 0.1));
+      // 표본이 적은 신규 리뷰어의 완벽한 이력이 과대평가되지 않도록 베이지안 평활화(사전값 0.9/0.03/0.88)
+      const n = rel.n || 0, k = 6;
+      const comp = (n * rel.completion + k * 0.9) / (n + k);
+      const noShow = (n * rel.noShow + k * 0.03) / (n + k);
+      const onTime = (n * rel.onTime + k * 0.88) / (n + k);
+      const reliability = 25 * (0.4 * comp + 0.3 * (1 - noShow) + 0.2 * onTime + 0.1 * Math.max(0, 1 - rel.cancels * 0.1));
       const qu = r.quality;
       const quality = 10 * (0.4 * clamp(qu.stayMin / 6) + 0.25 * clamp(qu.photos / 24) + 0.2 * clamp(qu.bodyLen / 3400) + 0.15 * clamp(qu.revisit / 0.45));
       const region = 10 * reg;
-      const boost = r.tier === "신규" ? 4 : 0;
+      const boost = r.tier === "신규" ? 2 : 0;
       const total = Math.min(100, inflow + exposure + reliability + quality + region + boost);
       return { r, kw, reg, inflow, exposure, reliability, quality, region, boost, total };
     });
@@ -103,7 +108,7 @@
       <div class="rank">${idx + 1}</div>
       <div class="who">
         <div class="nm">${esc(r.name)} <span class="handle">${esc(r.handle)}</span>
-          ${row.boost ? '<span class="tag green">신규 부스트 +4</span>' : ""}
+          ${row.boost ? '<span class="tag green">신규 부스트 +2</span>' : ""}
           ${picked ? '<span class="tag blue">선정</span>' : ""}
         </div>
         <div class="meta">
@@ -117,8 +122,7 @@
         <div class="factors">
           ${factorBlock("실유입", row.inflow, 30, `클릭 ${fmt(r.inflow90[q.cat] || 0)}회 · 지역 ${pct(row.reg)}`)}
           ${factorBlock("검색노출", row.exposure, 25, row.kw ? `키워드 ${row.kw}위 · 노출지수 ${r.exposure[q.cat]}` : `노출지수 ${r.exposure[q.cat] || 0}`)}
-          ${factorBlock("이행신뢰", row.reliability, 25, `완료 ${pct(r.reliability.completion)} · 노쇼 ${pct(r.reliability.noShow)}`)}
-          ${factorBlock("품질", row.quality, 10, `체류 ${r.quality.stayMin}분 · 사진 ${r.quality.photos}장`)}
+          ${factorBlock("이행신뢰", row.reliability, 25, `완료 ${pct(r.reliability.completion)} · 노쇼 ${pct(r.reliability.noShow)} · ${r.reliability.n}건`)}          ${factorBlock("품질", row.quality, 10, `체류 ${r.quality.stayMin}분 · 사진 ${r.quality.photos}장`)}
           ${factorBlock("지역", row.region, 10, `${esc(r.area)} · 반경 ${pct(row.reg)}`)}
         </div>
         <div class="why">${strong}${caution}</div>
@@ -794,7 +798,7 @@
               <tr><td>지역적합</td><td class="num">10</td><td>활동 반경·방문 이동거리</td></tr>
             </tbody>
           </table>
-          <div class="note" style="margin-top:10px">신규 리뷰어는 이력이 없어 구조적으로 낮은 점수가 나옵니다. 그래서 <b>신규 부스트 +4점</b>과 상위 독점 방지(최근 3개월 선정 이력 감점)를 넣어, 콜드스타트에서도 새 리뷰어가 진입할 수 있게 했습니다.</div>
+          <div class="note" style="margin-top:10px">신규 리뷰어는 이력이 없어 구조적으로 낮은 점수가 나옵니다. 그래서 <b>신규 부스트 +2점</b>과 이행 이력 베이지안 평활화(사전값 90%)를 넣어, 적은 표본의 완벽한 기록이 과대평가되지 않으면서도 새 리뷰어가 진입할 수 있게 했습니다.</div>
         </div>
         <div class="card card-pad">
           <div class="card-head"><h3>검수 규칙 (게시 전)</h3><span class="hint">공정위 심사지침 반영</span></div>
