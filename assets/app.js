@@ -488,10 +488,7 @@
         <div>
           <div class="card card-pad" style="margin-bottom:14px">
             <div class="card-head"><h3>검수할 본문</h3><span class="hint">${state.auditScanning ? "스캔 중" : "표시된 구간 = 수정 대상"}</span></div>
-            <div class="preview ${state.auditScanning ? "scanning" : ""}" id="audit-preview">
-              ${state.auditScanning ? '<span class="scan-flag">검수 중…</span>' : ""}
-              <h4>${esc(a.title)}</h4>${renderMarked(a.body, res.ranges)}
-            </div>
+            <div class="preview ${state.auditScanning ? "scanning" : ""}" id="audit-preview">${state.auditScanning ? '<span class="scan-flag">검수 중…</span>' : ""}<h4>${esc(a.title)}</h4><div class="pv-body">${renderMarked(a.body, res.ranges)}</div></div>
             <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
               <button class="btn btn-primary btn-sm" id="run-audit" ${state.auditScanning ? "disabled" : ""}>${state.auditScanning ? "검수 중…" : "3초 검수 실행"}</button>
               <button class="btn btn-ghost btn-sm" id="auto-fix" ${state.auditScanning ? "disabled" : ""}>표시 문구·금지어 자동 수정</button>
@@ -510,7 +507,7 @@
     const box = document.getElementById("audit-result");
     if (box) box.innerHTML = auditResultHtml(res);
     const prev = document.getElementById("audit-preview");
-    if (prev) prev.innerHTML = `<h4>${esc(state.audit.title)}</h4>` + renderMarked(state.audit.body, res.ranges);
+    if (prev) prev.innerHTML = `<h4>${esc(state.audit.title)}</h4><div class="pv-body">${renderMarked(state.audit.body, res.ranges)}</div>`;
   }
 
   /* ============================================================
@@ -973,6 +970,7 @@
           if (!/제공\s*받아|무상으로/.test(body.slice(0, 240))) body = prefix + body;
         }
         D.bannedWords.forEach((bw) => {
+          (bw.variants || []).forEach(([from, to]) => { body = body.split(from).join(to); });
           body = body.split(bw.word).join(bw.alt);
         });
         a.body = body;

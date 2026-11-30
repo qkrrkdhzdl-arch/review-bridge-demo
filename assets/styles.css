@@ -301,9 +301,10 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
 
 .preview {
   position: relative; border: 1px solid var(--line); border-radius: 12px; background: #fff;
-  padding: 16px 18px; font-size: 13px; line-height: 1.85; max-height: 340px; overflow: auto;
-  white-space: pre-wrap; word-break: keep-all;
+  padding: 16px 18px; font-size: 13px; line-height: 1.85; max-height: 300px; overflow: auto;
+  word-break: keep-all;
 }
+.preview .pv-body { white-space: pre-wrap; }
 .preview h4 { font-size: 14.5px; margin-bottom: 10px; padding-bottom: 9px; border-bottom: 1px solid var(--line-2); }
 mark.hl-red { background: #ffe0e0; color: #9f1239; border-radius: 4px; padding: 0 2px; box-shadow: inset 0 -1px 0 #f3a5a5; }
 mark.hl-amber { background: #fff3cc; color: #7c4a03; border-radius: 4px; padding: 0 2px; }
