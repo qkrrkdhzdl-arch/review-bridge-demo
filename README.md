@@ -4,6 +4,7 @@
 > 소상공인의 체험단 예산이 '리뷰 몇 개'가 아니라 **예약 전환**으로 남도록, 매칭·검수·성과 측정을 한 화면에 붙인 MVP입니다.
 
 - **라이브 데모**: https://qkrrkdhzdl-arch.github.io/review-bridge-demo/
+- **시연 영상(51초)**: https://youtu.be/-XzcHLenrJ4
 - **팀**: FIN 다음 (박가온) · 2026 마이 AI랩 최종 발표용 MVP
 
 ---
@@ -20,9 +21,14 @@
 
 ## 스크린샷
 
-| AI 매칭 | AI 검수 | ROI 대시보드 |
+| ① AI 매칭 | ② AI 검수 (자동 수정 후) | ③ ROI 대시보드 |
 |---|---|---|
-| 리뷰어별 5축 점수·근거 | 위반 구간 하이라이트 | 클릭→예약 퍼널 |
+| ![매칭](docs/screenshot-match.png) | ![검수](docs/screenshot-audit-fixed.png) | ![ROI](docs/screenshot-roi.png) |
+
+- 홈: [docs/screenshot-home.png](docs/screenshot-home.png)
+- 검수 위반 상태(22점): [docs/screenshot-audit.png](docs/screenshot-audit.png)
+- 작동 원리·실현 가능성: [docs/screenshot-how.png](docs/screenshot-how.png)
+- 시연 영상 원본: [demo.mp4](demo.mp4) · YouTube https://youtu.be/-XzcHLenrJ4
 
 ---
 
